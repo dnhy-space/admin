@@ -104,6 +104,22 @@ export interface CreateUpdateDeadlineInput {
   startDate: string;
 }
 
+export interface ProjectItem {
+  avatarUrl?: null | string;
+  creationTime: string;
+  id: string;
+  name: string;
+  sortOrder: number;
+  url: string;
+}
+
+export interface CreateUpdateProjectInput {
+  avatarUrl?: null | string;
+  name: string;
+  sortOrder: number;
+  url: string;
+}
+
 export interface DashboardSummary {
   completedScheduleCount: number;
   diaryCountThisMonth: number;

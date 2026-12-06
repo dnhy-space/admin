@@ -56,6 +56,15 @@ const routes: RouteRecordRaw[] = [
         path: 'deadline',
       },
       {
+        component: () => import('#/views/content/project/index.vue'),
+        meta: {
+          icon: 'lucide:folder-git-2',
+          title: '项目集',
+        },
+        name: 'ContentProject',
+        path: 'project',
+      },
+      {
         component: () => import('#/views/content/comments/index.vue'),
         meta: {
           icon: 'lucide:message-square',
