@@ -7,6 +7,7 @@ export default defineConfig(async () => {
       resolve: {
         // pnpm 为 vue-router 生成了两个物理副本（peer 变体），两个副本的
         // injection key 不同，@vben/layouts 里的 useRouter() 会拿到 undefined。
+        // 通过 dedupe 让 vite 只使用一个 vue-router 副本，避免 injection key 不同的问题。
         dedupe: ['vue', 'vue-router'],
       },
       server: {
