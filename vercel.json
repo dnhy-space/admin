@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm build:antd",
+  "outputDirectory": "apps/web-antd/dist",
+  "rewrites": [
+    {
+      "source": "/api-proxy/:path*",
+      "destination": "http://59.110.67.232:8080/:path*"
+    },
+    {
+      "source": "/api/app/file/:path*",
+      "destination": "http://59.110.67.232:8080/api/app/file/:path*"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
