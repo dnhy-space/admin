@@ -18,6 +18,8 @@ import type {
 } from '#/api/content';
 import { requestClient } from '#/api/request';
 
+import { usePreferences } from '@vben/preferences';
+
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 import { MdEditor } from 'md-editor-v3';
@@ -25,6 +27,8 @@ import { MdEditor } from 'md-editor-v3';
 import 'md-editor-v3/lib/style.css';
 
 defineOptions({ name: 'ContentPostEdit' });
+
+const { theme: editorTheme } = usePreferences();
 
 const route = useRoute();
 const router = useRouter();
@@ -240,7 +244,7 @@ async function save() {
               :on-upload-img="handleUploadImg"
               :style="{ height: '58vh' }"
               preview-theme="github"
-              theme="light"
+              :theme="editorTheme"
             />
           </a-form-item>
         </a-form>
