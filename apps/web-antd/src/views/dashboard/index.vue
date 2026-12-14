@@ -21,7 +21,8 @@ onMounted(async () => {
 });
 
 const cards = computed(() => [
-  { label: '本月日记', value: summary.value?.diaryCountThisMonth ?? 0 },
+  { label: '本月手记', value: summary.value?.noteCountThisMonth ?? 0 },
+  { label: '本月文稿', value: summary.value?.manuscriptCountThisMonth ?? 0 },
   { label: '本月随想', value: summary.value?.thoughtCountThisMonth ?? 0 },
   { label: '公开内容', value: summary.value?.publicCount ?? 0 },
   { label: '私密内容', value: summary.value?.privateCount ?? 0 },

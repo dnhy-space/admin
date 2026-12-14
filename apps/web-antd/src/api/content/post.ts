@@ -10,6 +10,7 @@ import type {
 } from './types';
 
 export interface GetPostsParams {
+  CollectionId?: string;
   Filter?: string;
   IsArchived?: boolean;
   MaxResultCount?: number;

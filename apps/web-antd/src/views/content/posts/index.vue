@@ -35,6 +35,7 @@ const query = reactive({
 const columns = [
   { dataIndex: 'title', ellipsis: true, key: 'title', title: '标题' },
   { key: 'type', title: '类型', width: 90 },
+  { key: 'collection', title: '专栏 / 分类', width: 130 },
   { key: 'visibility', title: '可见性', width: 90 },
   { key: 'isArchived', title: '归档', width: 90 },
   { dataIndex: 'occurredAt', key: 'occurredAt', title: '时间', width: 170 },
@@ -109,8 +110,10 @@ onMounted(fetchData);
   <div class="p-5">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight">日记与随想</h2>
-        <p class="mt-1 text-sm text-gray-500">按时间线管理你的内容。</p>
+        <h2 class="text-2xl font-semibold tracking-tight">手记与文稿</h2>
+        <p class="mt-1 text-sm text-gray-500">
+          手记可归入专栏，文稿可归入分类，按时间线管理。
+        </p>
       </div>
       <a-button type="primary" @click="router.push('/content/posts/create')">
         新建内容
@@ -134,7 +137,8 @@ onMounted(fetchData);
           @change="resetAndFetch"
         >
           <a-select-option :value="1">随想</a-select-option>
-          <a-select-option :value="2">日记</a-select-option>
+          <a-select-option :value="2">手记</a-select-option>
+          <a-select-option :value="3">文稿</a-select-option>
         </a-select>
         <a-select
           v-model:value="query.visibility"
@@ -183,9 +187,16 @@ onMounted(fetchData);
           </template>
 
           <template v-else-if="column.key === 'type'">
-            <a-tag :color="record.type === 2 ? 'blue' : 'default'">
-              {{ record.type === 2 ? '日记' : '随想' }}
+            <a-tag :color="record.type === 3 ? 'green' : record.type === 2 ? 'blue' : 'default'">
+              {{ record.type === 3 ? '文稿' : record.type === 2 ? '手记' : '随想' }}
             </a-tag>
+          </template>
+
+          <template v-else-if="column.key === 'collection'">
+            <a-tag v-if="record.collectionName" color="purple">
+              {{ record.collectionIcon && !record.collectionIcon.startsWith('http') ? record.collectionIcon + ' ' : '' }}{{ record.collectionName }}
+            </a-tag>
+            <span v-else class="text-sm text-gray-400">—</span>
           </template>
 
           <template v-else-if="column.key === 'visibility'">

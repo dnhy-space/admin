@@ -14,7 +14,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/content/posts/index.vue'),
         meta: {
           icon: 'lucide:file-text',
-          title: '日记与随想',
+          title: '手记与文稿',
         },
         name: 'ContentPosts',
         path: 'posts',
@@ -36,6 +36,15 @@ const routes: RouteRecordRaw[] = [
         },
         name: 'ContentPostEdit',
         path: 'posts/:id/edit',
+      },
+      {
+        component: () => import('#/views/content/collection/index.vue'),
+        meta: {
+          icon: 'lucide:library',
+          title: '专栏与分类',
+        },
+        name: 'ContentCollection',
+        path: 'collections',
       },
       {
         component: () => import('#/views/content/schedule/index.vue'),

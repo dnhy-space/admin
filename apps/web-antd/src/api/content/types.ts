@@ -1,9 +1,16 @@
-export type PostType = 1 | 2;
+export type PostType = 1 | 2 | 3;
 export type PostVisibility = 1 | 2;
+export type PostCollectionKind = 1 | 2;
 
 export const POST_TYPE_LABEL: Record<PostType, string> = {
   1: '随想',
-  2: '日记',
+  2: '手记',
+  3: '文稿',
+};
+
+export const POST_COLLECTION_KIND_LABEL: Record<PostCollectionKind, string> = {
+  1: '专栏',
+  2: '分类',
 };
 
 export const POST_VISIBILITY_LABEL: Record<PostVisibility, string> = {
@@ -17,6 +24,9 @@ export interface PagedResult<T> {
 }
 
 export interface PostListItem {
+  collectionIcon?: null | string;
+  collectionId?: null | string;
+  collectionName?: null | string;
   commentCount: number;
   creationTime: string;
   id: string;
@@ -35,11 +45,32 @@ export interface PostDetail extends PostListItem {
 }
 
 export interface CreateUpdatePostInput {
+  collectionId?: null | string;
   content: string;
   occurredAt?: null | string;
   title?: string;
   type: PostType;
   visibility: PostVisibility;
+}
+
+export interface PostCollection {
+  creationTime: string;
+  description?: null | string;
+  icon?: null | string;
+  id: string;
+  kind: PostCollectionKind;
+  lastUpdatedAt?: null | string;
+  name: string;
+  postCount: number;
+  sortOrder: number;
+}
+
+export interface CreateUpdatePostCollectionInput {
+  description?: null | string;
+  icon?: null | string;
+  kind: PostCollectionKind;
+  name: string;
+  sortOrder: number;
 }
 
 export interface CommentItem {
@@ -122,7 +153,8 @@ export interface CreateUpdateProjectInput {
 
 export interface DashboardSummary {
   completedScheduleCount: number;
-  diaryCountThisMonth: number;
+  noteCountThisMonth: number;
+  manuscriptCountThisMonth: number;
   pendingScheduleCount: number;
   privateCount: number;
   publicCount: number;

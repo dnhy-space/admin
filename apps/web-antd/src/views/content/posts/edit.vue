@@ -1,15 +1,21 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import {
   createPostApi,
+  getCollectionsApi,
   getPostApi,
   updatePostApi,
 } from '#/api/content';
-import type { CreateUpdatePostInput, PostType, PostVisibility } from '#/api/content';
+import type {
+  CreateUpdatePostInput,
+  PostCollection,
+  PostType,
+  PostVisibility,
+} from '#/api/content';
 import { requestClient } from '#/api/request';
 
 import { message } from 'ant-design-vue';
@@ -32,12 +38,14 @@ const saving = ref(false);
 const loading = ref(false);
 
 const form = reactive<{
+  collectionId?: string;
   content: string;
   occurredAt: Dayjs | null;
   title: string;
   type: PostType;
   visibility: PostVisibility;
 }>({
+  collectionId: undefined,
   content: '',
   occurredAt: dayjs(),
   title: '',
@@ -45,18 +53,41 @@ const form = reactive<{
   visibility: 1,
 });
 
-onMounted(async () => {
-  if (!postId.value) {
-    return;
-  }
+const collections = ref<PostCollection[]>([]);
 
+const availableCollections = computed(() => {
+  const kind = form.type === 2 ? 1 : form.type === 3 ? 2 : undefined;
+  return kind === undefined
+    ? []
+    : collections.value.filter((item) => item.kind === kind);
+});
+
+const collectionLabel = computed(() => (form.type === 3 ? '分类' : '专栏'));
+
+watch(
+  () => form.type,
+  () => {
+    if (!availableCollections.value.some((item) => item.id === form.collectionId)) {
+      form.collectionId = undefined;
+    }
+  },
+);
+
+onMounted(async () => {
   loading.value = true;
   try {
+    collections.value = await getCollectionsApi();
+
+    if (!postId.value) {
+      return;
+    }
+
     const post = await getPostApi(postId.value);
     form.content = post.content;
     form.title = post.title;
     form.type = post.type;
     form.visibility = post.visibility;
+    form.collectionId = post.collectionId ?? undefined;
     form.occurredAt = post.occurredAt ? dayjs(post.occurredAt) : dayjs();
   } finally {
     loading.value = false;
@@ -88,12 +119,13 @@ async function save() {
     return;
   }
 
-  if (form.type === 2 && !form.title.trim()) {
-    message.warning('日记需要填写标题');
+  if ((form.type === 2 || form.type === 3) && !form.title.trim()) {
+    message.warning(form.type === 3 ? '文稿需要填写标题' : '手记需要填写标题');
     return;
   }
 
   const payload: CreateUpdatePostInput = {
+    collectionId: form.collectionId || null,
     content: form.content,
     occurredAt: form.occurredAt ? form.occurredAt.toISOString() : undefined,
     title: form.title.trim() || undefined,
@@ -146,13 +178,36 @@ async function save() {
             <a-col :md="4" :xs="24">
               <a-form-item label="类型">
                 <a-radio-group v-model:value="form.type" button-style="solid">
-                  <a-radio-button :value="2">日记</a-radio-button>
+                  <a-radio-button :value="2">手记</a-radio-button>
+                  <a-radio-button :value="3">文稿</a-radio-button>
                   <a-radio-button :value="1">随想</a-radio-button>
                 </a-radio-group>
               </a-form-item>
             </a-col>
-            <a-col :md="8" :xs="24">
-              <a-form-item :label="form.type === 2 ? '标题（必填）' : '标题（可选）'">
+            <a-col :md="4" :xs="24">
+              <a-form-item :label="collectionLabel">
+                <a-select
+                  v-model:value="form.collectionId"
+                  allow-clear
+                  :disabled="form.type === 1"
+                  :placeholder="form.type === 1 ? '随想无需归类' : `选择${collectionLabel}`"
+                >
+                  <a-select-option
+                    v-for="item in availableCollections"
+                    :key="item.id"
+                    :value="item.id"
+                  >
+                    {{ item.name }}
+                  </a-select-option>
+                </a-select>
+              </a-form-item>
+            </a-col>
+            <a-col :md="6" :xs="24">
+              <a-form-item
+                :label="
+                  form.type === 1 ? '标题（可选）' : '标题（必填）'
+                "
+              >
                 <a-input
                   v-model:value="form.title"
                   :maxlength="200"
@@ -160,7 +215,7 @@ async function save() {
                 />
               </a-form-item>
             </a-col>
-            <a-col :md="6" :xs="24">
+            <a-col :md="5" :xs="24">
               <a-form-item label="时间">
                 <a-date-picker
                   v-model:value="form.occurredAt"
@@ -169,7 +224,7 @@ async function save() {
                 />
               </a-form-item>
             </a-col>
-            <a-col :md="6" :xs="24">
+            <a-col :md="5" :xs="24">
               <a-form-item label="可见性">
                 <a-radio-group v-model:value="form.visibility">
                   <a-radio :value="1">私密</a-radio>
