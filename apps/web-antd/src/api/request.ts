@@ -20,8 +20,12 @@ import { refreshTokenApi } from './core';
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
+// 后端偶发慢请求，前端超时放宽到 2 分钟
+const REQUEST_TIMEOUT = 120_000;
+
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
+    timeout: REQUEST_TIMEOUT,
     ...options,
     baseURL,
   });
@@ -101,6 +105,7 @@ export const requestClient = createRequestClient(apiURL);
 
 export const baseRequestClient = new RequestClient({
   baseURL: apiURL,
+  timeout: REQUEST_TIMEOUT,
 });
 
 baseRequestClient.addResponseInterceptor({
